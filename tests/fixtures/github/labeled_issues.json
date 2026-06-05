@@ -1,0 +1,18 @@
+[
+  {
+    "number": 42,
+    "title": "Fix memory leak in query engine",
+    "body": "The query engine leaks memory when processing large result sets.",
+    "html_url": "https://github.com/owner/testrepo/issues/42",
+    "state": "open",
+    "labels": [{"name": "devin-fix"}, {"name": "bug"}]
+  },
+  {
+    "number": 43,
+    "title": "Update deprecated dependency",
+    "body": "The requests library is out of date and has a known CVE.",
+    "html_url": "https://github.com/owner/testrepo/issues/43",
+    "state": "open",
+    "labels": [{"name": "devin-fix"}, {"name": "devin-deps"}]
+  }
+]

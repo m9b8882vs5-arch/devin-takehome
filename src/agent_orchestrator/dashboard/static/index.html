@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Orchestrator Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f3f4f6;
+      color: #111827;
+      padding: 2rem 1rem;
+    }
+    .page { max-width: 960px; margin: 0 auto; }
+    header { margin-bottom: 1.5rem; }
+    header h1 { font-size: 1.5rem; font-weight: 700; }
+    #meta { font-size: 0.8rem; color: #6b7280; margin-top: 0.25rem; }
+
+    section {
+      background: #fff;
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,.08);
+    }
+    section h2 {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9ca3af;
+      margin-bottom: 1rem;
+    }
+
+    /* ── Chips ── */
+    .chips { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    .chip {
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      min-width: 7rem;
+    }
+    .chip .lbl { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; color: #9ca3af; }
+    .chip .val { font-size: 1.5rem; font-weight: 700; line-height: 1.2; }
+    .chip.green  { background: #d1fae5; border-color: #a7f3d0; }
+    .chip.yellow { background: #fef9c3; border-color: #fde68a; }
+    .chip.red    { background: #fee2e2; border-color: #fca5a5; }
+    .chip.blue   { background: #dbeafe; border-color: #93c5fd; }
+
+    /* ── Outcome buckets ── */
+    .outcomes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .bucket { border-radius: 8px; padding: 1rem 1.25rem; text-align: center; }
+    .bucket .n { font-size: 2.5rem; font-weight: 700; line-height: 1; }
+    .bucket .l { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 0.35rem; color: #374151; }
+
+    /* ── Taxonomy bars ── */
+    .tax-section h3 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: #9ca3af; margin-bottom: 0.75rem; }
+    .bar-row { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; }
+    .bar-label { width: 15rem; font-size: 0.82rem; color: #374151; flex-shrink: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bar-track { flex: 1; height: 1.1rem; background: #f3f4f6; border-radius: 4px; overflow: hidden; }
+    .bar-fill  { height: 100%; background: #ef4444; border-radius: 4px; transition: width 0.4s; }
+    .bar-count { width: 2.5rem; text-align: right; font-size: 0.82rem; color: #6b7280; }
+    .no-failures { font-size: 0.85rem; color: #9ca3af; font-style: italic; }
+
+    /* ── Retry effectiveness ── */
+    .retry-row { font-size: 0.85rem; color: #6b7280; margin-top: 0.75rem; }
+    .retry-row b { color: #111827; }
+
+    /* ── Economics grid ── */
+    .econ { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+    .econ-card { background: #f9fafb; border-radius: 8px; padding: 1rem 1.25rem; }
+    .econ-card .n { font-size: 1.8rem; font-weight: 700; line-height: 1.2; }
+    .econ-card .l { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.06em; color: #9ca3af; margin-top: 0.3rem; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Orchestrator Dashboard</h1>
+    <div id="meta">Loading…</div>
+  </header>
+
+  <section>
+    <h2>A — Liveness</h2>
+    <div class="chips" id="chips"></div>
+  </section>
+
+  <section>
+    <h2>B — Quality</h2>
+    <div class="outcomes" id="outcomes"></div>
+    <div class="tax-section">
+      <h3>Failure Taxonomy</h3>
+      <div id="taxonomy"></div>
+    </div>
+    <div class="retry-row" id="retry"></div>
+  </section>
+
+  <section>
+    <h2>C — Unit Economics</h2>
+    <div class="econ" id="econ"></div>
+  </section>
+</div>
+
+<script>
+  const REFRESH_MS = 10000;
+
+  function esc(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+                    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function fmtSeconds(s) {
+    if (s == null) return '—';
+    if (s < 60)   return Math.round(s) + 's';
+    if (s < 3600) return Math.round(s / 60) + 'm';
+    return (s / 3600).toFixed(1) + 'h';
+  }
+  function fmtCost(v) {
+    if (v == null) return '—';
+    if (v >= 1)    return '$' + v.toFixed(2);
+    return '$' + v.toFixed(4);
+  }
+
+  function render(d) {
+    const tc = d.task_counts;
+    const wh = Math.round(d.throughput.window_seconds / 3600);
+    const chips = [
+      { lbl: 'Queued',       val: tc.queued,            cls: '' },
+      { lbl: 'Dispatched',   val: tc.dispatched,        cls: 'blue' },
+      { lbl: 'Blocked',      val: tc.blocked,           cls: 'yellow' },
+      { lbl: 'In-Flight',    val: d.in_flight_count,    cls: 'blue' },
+      { lbl: 'Succeeded',    val: tc.succeeded,         cls: 'green' },
+      { lbl: 'Needs Review', val: tc.needs_review,      cls: 'yellow' },
+      { lbl: 'Dead Letter',  val: tc.dead_letter,       cls: 'red' },
+      { lbl: `PRs/${wh}h`,   val: d.throughput.prs_produced, cls: 'green' },
+    ];
+    document.getElementById('chips').innerHTML = chips.map(c =>
+      `<div class="chip${c.cls ? ' ' + c.cls : ''}"><div class="lbl">${c.lbl}</div><div class="val">${c.val}</div></div>`
+    ).join('');
+
+    const ob = d.outcome_breakdown;
+    document.getElementById('outcomes').innerHTML = `
+      <div class="bucket" style="background:#d1fae5">
+        <div class="n">${ob.succeeded}</div><div class="l">Succeeded</div>
+      </div>
+      <div class="bucket" style="background:#fef9c3">
+        <div class="n">${ob.needs_review}</div><div class="l">Needs Review</div>
+      </div>
+      <div class="bucket" style="background:#fee2e2">
+        <div class="n">${ob.dead_letter}</div><div class="l">Dead Letter</div>
+      </div>`;
+
+    const tax = d.failure_taxonomy;
+    const maxC = Math.max(...tax.map(t => t.count), 1);
+    document.getElementById('taxonomy').innerHTML = tax.length
+      ? tax.map(t =>
+          `<div class="bar-row">
+            <span class="bar-label">${esc(t.category || '(unknown)')}</span>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${(t.count/maxC*100).toFixed(1)}%"></div>
+            </div>
+            <span class="bar-count">${t.count}</span>
+          </div>`
+        ).join('')
+      : '<span class="no-failures">No failures recorded</span>';
+
+    const re = d.retry_effectiveness;
+    document.getElementById('retry').innerHTML =
+      `Retry effectiveness: <b>${re.first_attempt_successes}</b> first-try &nbsp;/&nbsp; <b>${re.retry_successes}</b> after retry`;
+
+    const cs = d.cost_summary;
+    const ct = d.cycle_time;
+    document.getElementById('econ').innerHTML = `
+      <div class="econ-card">
+        <div class="n">${cs.delivered_pr_count}</div>
+        <div class="l">Delivered PRs</div>
+      </div>
+      <div class="econ-card">
+        <div class="n">${fmtCost(cs.total_cost_units)}</div>
+        <div class="l">Settled Cost (${cs.settled_pr_count} PR${cs.settled_pr_count !== 1 ? 's' : ''})</div>
+      </div>
+      <div class="econ-card">
+        <div class="n">${cs.cost_per_pr != null ? fmtCost(cs.cost_per_pr) : '—'}</div>
+        <div class="l">Cost / Settled PR</div>
+      </div>
+      <div class="econ-card">
+        <div class="n">${cs.pending_cost_count}</div>
+        <div class="l">Pending Settlement</div>
+      </div>
+      <div class="econ-card">
+        <div class="n">${fmtSeconds(ct.median_seconds)}</div>
+        <div class="l">Median Cycle Time (n=${ct.sample_count})</div>
+      </div>
+      <div class="econ-card">
+        <div class="n">${d.human_hours_saved.toFixed(1)}h</div>
+        <div class="l">Human Hours Saved</div>
+      </div>`;
+
+    document.getElementById('meta').textContent =
+      `Last updated: ${new Date(d.computed_at).toLocaleTimeString()} · refreshes every ${REFRESH_MS/1000}s`;
+  }
+
+  function load() {
+    const w = Number(new URLSearchParams(window.location.search).get('window')) || 3600;
+    fetch('/api/metrics?window_seconds=' + w)
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(render)
+      .catch(err => {
+        document.getElementById('meta').textContent = 'Error: ' + err.message;
+      });
+  }
+
+  load();
+  setInterval(load, REFRESH_MS);
+</script>
+</body>
+</html>

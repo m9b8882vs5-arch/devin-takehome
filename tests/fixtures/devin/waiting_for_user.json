@@ -1,0 +1,17 @@
+{
+    "session_id": "devin-abc123",
+    "url": "https://app.devin.ai/sessions/devin-abc123",
+    "status": "running",
+    "status_detail": "waiting_for_user",
+    "acus_consumed": 0.0,
+    "pull_requests": [],
+    "structured_output": null,
+    "is_archived": false,
+    "title": "Fix lint in src/",
+    "tags": [],
+    "created_at": 1749000000,
+    "updated_at": 1749000120,
+    "category": null,
+    "subcategory": null,
+    "origin": "api"
+}

@@ -1,0 +1,36 @@
+{
+    "items": [
+        {
+            "id": "081ace5dd0a14b408e8c0fad4aac07f3",
+            "created_by_user_id": null,
+            "status": "READY",
+            "detail": null,
+            "app_conversation_id": "f4a3fd62988e4b9fa4af4ed019273c26",
+            "sandbox_id": "oh-agent-server-3yijod9flCknwtpeLTCd3I",
+            "agent_server_url": "http://host.docker.internal:42865",
+            "request": {
+                "sandbox_id": null,
+                "conversation_id": null,
+                "initial_message": null,
+                "system_message_suffix": null,
+                "processors": null,
+                "llm_model": null,
+                "selected_repository": null,
+                "selected_branch": null,
+                "git_provider": null,
+                "suggested_task": null,
+                "title": null,
+                "trigger": null,
+                "pr_number": [],
+                "parent_conversation_id": null,
+                "agent_type": "default",
+                "public": null,
+                "plugins": null,
+                "secrets": null
+            },
+            "created_at": "2026-06-04T02:26:20.362721",
+            "updated_at": "2026-06-04T02:26:29.911481"
+        }
+    ],
+    "next_page_id": null
+}

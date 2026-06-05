@@ -1,0 +1,5 @@
+{
+    "_fixture_note": "Real captured response from consumption endpoint. total_acus=0.0 with empty consumption_by_date — likely settlement delay on this org plan. get_settled_cost must return None (pending), NOT 0.0.",
+    "total_acus": 0.0,
+    "consumption_by_date": []
+}

@@ -1,0 +1,23 @@
+{
+    "_fixture_note": "Real captured response: cast_to_num fix session. status=running + waiting_for_user even though PR was merged — Devin never self-terminates. Completion is signalled by pull_requests being non-empty, not by status.",
+    "session_id": "devin-abc123",
+    "url": "https://app.devin.ai/sessions/devin-abc123",
+    "status": "running",
+    "status_detail": "waiting_for_user",
+    "acus_consumed": 0.0,
+    "pull_requests": [
+        {
+            "pr_url": "https://github.com/m9b8882vs5-arch/superset/pull/1",
+            "pr_state": "merged"
+        }
+    ],
+    "structured_output": null,
+    "is_archived": false,
+    "title": "Fix cast_to_num in src/",
+    "tags": [],
+    "created_at": 1749000000,
+    "updated_at": 1749001200,
+    "category": null,
+    "subcategory": null,
+    "origin": "api"
+}

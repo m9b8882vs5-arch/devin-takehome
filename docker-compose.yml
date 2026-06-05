@@ -1,0 +1,18 @@
+services:
+  dashboard:
+    build: .
+    ports:
+      - "8080:5000"
+    # Serves the bundled devin_demo.db (real run: 2 PRs, real cost in Devin console)
+    # No credentials needed — this just shows the results of a completed run.
+
+  orchestrator:
+    build: .
+    # Optional: run the full pipeline against live Devin + GitHub.
+    # Requires your own credentials (real ACU spend). Run with:
+    #   docker compose run --rm orchestrator
+    env_file:
+      - .env
+    command: ["python", "devin_demo.py"]
+    profiles:
+      - live

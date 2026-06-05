@@ -1,0 +1,22 @@
+[
+  {
+    "number": 10,
+    "title": "Fix null pointer in router",
+    "body": "Router crashes on empty path.",
+    "html_url": "https://github.com/owner/testrepo/issues/10",
+    "state": "open",
+    "labels": [{"name": "devin-fix"}]
+  },
+  {
+    "number": 11,
+    "title": "feat: add new endpoint",
+    "body": "Adds /api/v2/users endpoint.",
+    "html_url": "https://github.com/owner/testrepo/pull/11",
+    "state": "open",
+    "labels": [{"name": "devin-fix"}],
+    "pull_request": {
+      "url": "https://api.github.com/repos/owner/testrepo/pulls/11",
+      "html_url": "https://github.com/owner/testrepo/pull/11"
+    }
+  }
+]

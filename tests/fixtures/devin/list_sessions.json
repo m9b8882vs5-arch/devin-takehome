@@ -1,0 +1,17 @@
+{
+    "items": [
+        {
+            "session_id": "devin-abc123",
+            "status": "running",
+            "title": "Fix lint in src/"
+        },
+        {
+            "session_id": "devin-def456",
+            "status": "exit",
+            "title": "Add tests for auth module"
+        }
+    ],
+    "end_cursor": "cursor-xyz",
+    "has_next_page": false,
+    "total": 2
+}

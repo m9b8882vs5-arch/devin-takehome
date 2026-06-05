@@ -1,0 +1,19 @@
+{
+    "id": "081ace5dd0a14b408e8c0fad4aac07f3",
+    "status": "PENDING",
+    "app_conversation_id": null,
+    "detail": null,
+    "sandbox_id": null,
+    "agent_server_url": null,
+    "request": {
+        "initial_message": {
+            "role": "user",
+            "content": [{"type": "text", "text": "Fix lint\n\nFix all lint errors."}],
+            "run": true
+        },
+        "title": "Fix lint",
+        "selected_repository": "owner/repo"
+    },
+    "created_at": "2026-06-04T02:26:20.362721",
+    "updated_at": "2026-06-04T02:26:20.362721"
+}
